@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA Stats Hub</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle, #0b0f1a, #05070f);
+    color: white;
+}
+
+/* HEADER */
+header {
+    background: linear-gradient(90deg, #1d4ed8, #2563eb);
+    padding: 20px;
+    text-align: center;
+    font-size: 26px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    box-shadow: 0 0 20px #1d4ed8;
+}
+
+/* SEARCH */
+.search-box {
+    display: flex;
+    justify-content: center;
+    margin: 25px;
+}
+
+input {
+    width: 60%;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    font-size: 16px;
+    outline: none;
+}
+
+button {
+    padding: 14px 18px;
+    margin-left: 10px;
+    border: none;
+    background: #22c55e;
+    color: white;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.05);
+    background: #16a34a;
+}
+
+/* CARD */
+.card {
+    background: rgba(17, 24, 39, 0.9);
+    margin: 20px auto;
+    padding: 25px;
+    width: 80%;
+    border-radius: 18px;
+    box-shadow: 0 0 20px rgba(59,130,246,0.2);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.5s ease;
+}
+
+/* animation class */
+.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+h2 {
+    color: #38bdf8;
+}
+
+/* loading animation */
+.loader {
+    border: 4px solid #1f2937;
+    border-top: 4px solid #3b82f6;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 20px auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+</style>
+</head>
+
+<body>
+
+<header>🏀 NBA Stats Hub (Pro Mode)</header>
+
+<div class="search-box">
+    <input id="search" placeholder="Search NBA player (try LeBron, Curry, Giannis)">
+    <button onclick="searchPlayer()">Search</button>
+</div>
+
+<div class="card show" id="result">
+    <h2>Search any NBA player</h2>
+    <p>Get stats, career info, and highlights instantly.</p>
+</div>
+
+<script>
+
+// BIGGER DATABASE (still expandable)
+const players = {
+    "lebron james": {
+        name: "LeBron James",
+        team: "Los Angeles Lakers",
+        points: 27.2,
+        rebounds: 7.5,
+        assists: 7.3,
+        career: "4× NBA Champion, all-time scoring leader, MVP, elite longevity."
+    },
+    "stephen curry": {
+        name: "Stephen Curry",
+        team: "Golden State Warriors",
+        points: 24.8,
+        rebounds: 4.7,
+        assists: 6.4,
+        career: "4× NBA Champion, greatest shooter in history, revolutionized the game."
+    },
+    "giannis antetokounmpo": {
+        name: "Giannis Antetokounmpo",
+        team: "Milwaukee Bucks",
+        points: 30.4,
+        rebounds: 11.5,
+        assists: 6.4,
+        career: "2× MVP, NBA Champion, dominant two-way force."
+    },
+    "luka doncic": {
+        name: "Luka Dončić",
+        team: "Dallas Mavericks",
+        points: 28.2,
+        rebounds: 8.3,
+        assists: 8.7,
+        career: "Elite playmaker, multiple All-NBA selections, superstar scorer."
+    }
+};
+
+/* FUZZY SEARCH (fixes "nothing happens") */
+function findPlayer(query) {
+    query = query.toLowerCase();
+    let bestMatch = null;
+    let bestScore = 0;
+
+    for (let key in players) {
+        let score = similarity(query, key);
+        if (score > bestScore) {
+            bestScore = score;
+            bestMatch = players[key];
+        }
+    }
+
+    return bestScore > 0.3 ? bestMatch : null;
+}
+
+/* SIMPLE SIMILARITY MATCH */
+function similarity(a, b) {
+    let longer = a.length > b.length ? a : b;
+    let shorter = a.length > b.length ? b : a;
+    let matches = 0;
+
+    for (let i = 0; i < shorter.length; i++) {
+        if (longer.includes(shorter[i])) matches++;
+    }
+
+    return matches / longer.length;
+}
+
+/* MAIN SEARCH */
+function searchPlayer() {
+    let input = document.getElementById("search").value;
+
+    let resultBox = document.getElementById("result");
+
+    // LOADING ANIMATION
+    resultBox.innerHTML = `<div class="loader"></div>`;
+    resultBox.classList.remove("show");
+
+    setTimeout(() => {
+        let player = findPlayer(input);
+
+        if (player) {
+            resultBox.innerHTML = `
+                <h2>${player.name}</h2>
+                <p><b>Team:</b> ${player.team}</p>
+                <p><b>PPG:</b> ${player.points}</p>
+                <p><b>RPG:</b> ${player.rebounds}</p>
+                <p><b>APG:</b> ${player.assists}</p>
+                <p><b>Career:</b> ${player.career}</p>
+            `;
+        } else {
+            resultBox.innerHTML = `
+                <h2>No player found</h2>
+                <p>Try typing: LeBron, Curry, Giannis, Luka</p>
+            `;
+        }
+
+        // animation trigger
+        setTimeout(() => {
+            resultBox.classList.add("show");
+        }, 50);
+
+    }, 600);
+}
+
+</script>
+
+</body>
+</html>
